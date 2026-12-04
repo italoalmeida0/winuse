@@ -475,7 +475,10 @@ export function elementAtPoint(x, y) {
   const ctx = initUia();
   const out = [null];
   const hr = ctx.fromPoint(ctx.uia, { x: Math.round(x), y: Math.round(y) }, out);
-  if (hr < 0 || !out[0]) throw new Error(`No UI element found at (${x}, ${y}).`);
+  if (hr < 0 || !out[0]) {
+    const detail = hr < 0 ? ` (HRESULT 0x${(hr >>> 0).toString(16)})` : '';
+    throw new Error(`No UI element found at (${x}, ${y})${detail}.`);
+  }
   try {
     return readElement(out[0], 0, { patterns: true });
   } finally {

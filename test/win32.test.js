@@ -42,8 +42,17 @@ test('doctor, monitors, windows, desktop snapshot, and region screenshot work as
     assert.equal(bytes.readUInt32BE(16), 80);
     assert.equal(bytes.readUInt32BE(20), 60);
 
-    const at = JSON.parse((await cli(home, ['at', '10', '10', '--json'])).stdout);
-    assert.equal(typeof at.element.controlType, 'string');
+    // Non-interactive secondary user stations on Windows Server CI may have no rendered UI shell.
+    const desk = doctor.virtualDesktop;
+    const hitTarget = snap.elements.find(el =>
+      el.rect.width > 0 && el.rect.height > 0 &&
+      el.center.x >= desk.x && el.center.x < desk.right &&
+      el.center.y >= desk.y && el.center.y < desk.bottom
+    );
+    if (hitTarget) {
+      const at = JSON.parse((await cli(home, ['at', String(hitTarget.center.x), String(hitTarget.center.y), '--json'])).stdout);
+      assert.equal(typeof at.element.controlType, 'string');
+    }
 
     const skill = (await cli(home, ['skill'])).stdout;
     assert.match(skill, /winuse snapshot/);
