@@ -1,0 +1,8 @@
+node_modules/
+.tools/
+dist/
+coverage/
+*.log
+*.tmp
+*.tgz
+*.png
